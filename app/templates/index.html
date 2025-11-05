@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Nifty Trader - Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <h2>Nifty Trader - Demo</h2>
+    <canvas id="priceChart" width="900" height="300"></canvas>
+    <div><button id="wsconnect">Connect</button></div>
+    <pre id="log"></pre>
+    <script>
+      let ws;
+      document.getElementById('wsconnect').onclick = () => {
+        if (ws) { ws.close(); ws = null; return; }
+        ws = new WebSocket('ws://' + location.host + '/ws/stream');
+        ws.onopen = () => log('ws open');
+        ws.onmessage = (ev) => {
+          try { const d = JSON.parse(ev.data); log(JSON.stringify(d)); } catch(e) { log(ev.data); }
+        };
+        ws.onclose = () => log('ws closed');
+      }
+      function log(t){ document.getElementById('log').innerText = t + '\n' + document.getElementById('log').innerText }
+    </script>
+  </body>
+</html>
