@@ -1,5 +1,5 @@
 """
-chatgpt.py
+Nifty50.py
 
 Utility module to run a full SMC + indicator + OI analysis using ChatGPT.
 
@@ -29,11 +29,14 @@ import datetime
 
 import pandas as pd
 import httpx
+from kiteconnect import KiteConnect
 
 from Test import download_ohlc
 from app.Utils.nse_utils import nse_dict_to_df
-from app.Utils.prompts import USER_TEMPLATE_2, USER_TEMPLATE_3, SYSTEM_PROMPT
-from option_data import get_nifty_option_at_strike_nse
+from app.Utils.prompts import USER_TEMPLATE_2, USER_TEMPLATE_3, SYSTEM_PROMPT, USER_TEMPLATE_WITH_SL_AND_TARGET_CORRECT, \
+    USER_TEMPLATE_WITH_SL_AND_TARGET_CORRECT_MULTI_TARGET, USER_TEMPLATE_WITH_LIQUIDITY_SWIP
+from get_opetion_data import get_nifty_option_chain_kite
+
 
 
 OPENAI_API = os.getenv("OPENAI_API_KEY")
@@ -197,12 +200,18 @@ async def analyze_5m(
         else:
             oi_json = {"warning": "Unrecognized OI format"}
 
-    # build prompt payload
-    user_prompt = USER_TEMPLATE_2.format(
+    df_15m, df2 = download_ohlc("^NSEI", period="5d", interval="15m",
+                  tz="Asia/Kolkata", session=("09:15", "15:30"),
+                  resample="15min", out_prefix="NIFTY50")
+
+    # build prompt payload USER_TEMPLATE_WITH_SL_AND_TARGET_CORRECT_MULTI_TARGET ,USER_TEMPLATE_2 ,USER_TEMPLATE_WITH_LIQUIDITY_SWIP
+    user_prompt = USER_TEMPLATE_WITH_LIQUIDITY_SWIP.format(
         oi_raw=json.dumps(oi_json, default=str),
-        candles_5m=json.dumps(df_5m.tail(100).to_dict('records'), default=str)
+        candles_5m=json.dumps(df_5m.tail(100).to_dict('records'), default=str),
+        candles_15m=json.dumps(df_15m.tail(100).to_dict('records'), default=str)
     )
     print("user_prompt")
+    print(SYSTEM_PROMPT)
     print(user_prompt)
 
     # call OpenAI
@@ -288,14 +297,20 @@ if __name__ == '__main__':
                               tz="Asia/Kolkata", session=("09:15", "15:30"),
                               resample="5min", out_prefix="NIFTY50")
 
-    expiry_date = "2025-11-04"
-    strike = 25950
-    data, exp_used, strike_used = get_nifty_option_at_strike_nse(
-        strike_price=strike,
-        expiry=expiry_date,
-        option_type="both"
-    )
+    expiry_date = "2025-12-16"
+    strike = 26000
+    # data, exp_used, strike_used = get_nifty_option_at_strike_nse(
+    #     strike_price=strike,
+    #     expiry=expiry_date,
+    #     option_type="both"
+    # )
 
-    # no OI for demo
-    out = analyze_5m_sync(df_5m=df5,oi_chain=data)
-    print(json.dumps(out, indent=2))
+
+
+    #chain, expiry_used = get_nifty_option_chain_kite(kite)
+
+    # print("Expiry:", expiry_used)
+    # print(chain.head())
+    # # no OI for demo
+    # out = analyze_5m_sync(df_5m=df5,oi_chain=chain)
+    # print(json.dumps(out, indent=2))

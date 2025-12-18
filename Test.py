@@ -93,7 +93,7 @@ def download_ohlc(
     # Show full width without truncating
     pd.set_option("display.width", None)
     print(df.tail(2))
-    df.to_csv(out_csv, index=False)
+    #df.to_csv(out_csv, index=False)
 
     # if df_res is not None:
     #     out_csv_res = f"{safe_symbol}_{resample}.csv"

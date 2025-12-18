@@ -2,7 +2,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from app.api import ingest, chatgpt
+from app.api import ingest, Nifty50
 from app.core.ws import ws_manager
 
 app = FastAPI(title="Nifty Trader")
